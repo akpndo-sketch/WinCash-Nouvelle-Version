@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {detectMime,integrationStatus,checkIntegrations,scanObject,token,hashToken}=require('../services/integrations');
+assert.equal(detectMime(Buffer.from([0xff,0xd8,0xff,0xdb])),'image/jpeg');
+assert.equal(detectMime(Buffer.from([137,80,78,71,13,10,26,10])),'image/png');
+assert.equal(detectMime(Buffer.from('%PDF-1.7')),'application/pdf');
+assert.equal(detectMime(Buffer.from([0,0,0,24,102,116,121,112,105,115,111,109])),'video/mp4');
+assert.equal(detectMime(Buffer.from('plain text file')),'text/plain');
+assert.equal(detectMime(Buffer.from('<script>alert(1)</script>')),'text/plain');
+assert.equal(detectMime(Buffer.from([0,1,2,3])),'application/octet-stream');
+const t=token();assert.equal(t.length,64);assert.notEqual(hashToken(t),t);assert.equal(hashToken(t),hashToken(t));
+const before={...process.env};
+for(const k of ['SMTP_HOST','SMTP_USER','SMTP_PASS','TWILIO_ACCOUNT_SID','TWILIO_AUTH_TOKEN','TWILIO_FROM','S3_BUCKET','S3_REGION','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY','S3_PUBLIC_URL','AV_SCAN_URL','AV_SCAN_TOKEN'])delete process.env[k];
+assert.deepEqual(integrationStatus(),{email:false,sms:false,storage:false,antivirus:false});
+(async()=>{const checks=await checkIntegrations();assert.deepEqual(Object.values(checks).map(x=>x.configured),[false,false,false,false]);assert.deepEqual(await scanObject({key:'test'}),{configured:false,clean:false});for(const [k,v] of Object.entries(before))process.env[k]=v;console.log('Attachment/security utility checks: OK (MIME signatures, token hashing, unconfigured integration checks).');})().catch(e=>{console.error(e);process.exit(1)});
