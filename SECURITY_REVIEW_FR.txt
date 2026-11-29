@@ -1,0 +1,51 @@
+WINCASH 2.2.0 — REVUE DE SÉCURITÉ DU CODE
+Date : 29 novembre 2026
+
+MESURES PRÉSENTES / RENFORCÉES
+- En-têtes HTTP Helmet avec CSP (scripts/styles inline encore autorisés car les pages actuelles contiennent du JavaScript/CSS inline), frame-ancestors none, object-src none, base-uri self.
+- Désactivation de l'en-tête X-Powered-By.
+- Cookies de session HttpOnly, SameSite=Lax, Secure en production, nom de cookie dédié.
+- Régénération de session lors de la connexion et de l'inscription (prévention de fixation de session).
+- Vérification de l'en-tête Origin lorsqu'il est fourni et rejet des requêtes Sec-Fetch-Site cross-site.
+- Réponses API privées avec Cache-Control no-store.
+- Limitation générale des requêtes et limiteur dédié à l'authentification / vérification.
+- Requêtes SQL paramétrées pour les valeurs fournies par les utilisateurs.
+- Contrôles d'accès par session, rôle et propriétaire pour les ressources principales.
+- Jetons de vérification/récupération stockés hachés, à usage unique et expirants.
+- Réinitialisation du mot de passe avec invalidation des sessions existantes.
+- Protection contre la rétrogradation du dernier administrateur actif, avec verrou transactionnel advisory.
+- Modération de groupe limitée au propriétaire et aux modérateurs encore membres actifs.
+- Suppression de médias limitée au propriétaire ou à l'administrateur ; suppression de l'objet S3 avant la ligne de métadonnées.
+- Échappement HTML des données dynamiques dans les interfaces principales.
+- Validation des types MIME déclarés et limite de taille pour les demandes d'URL d'envoi S3.
+
+LIMITES / ACTIONS EXTERNES ENCORE REQUISES AVANT PRODUCTION
+- Cette revue est une inspection statique du code, pas un audit indépendant, un pentest ni une certification.
+- CSP conserve 'unsafe-inline' pour compatibilité avec les scripts/styles intégrés. Pour durcir davantage, déplacer les scripts/styles inline et utiliser des nonces ou des hashes.
+- Les fichiers S3 ne sont pas encore soumis à une analyse antivirus/antimalware ; le MIME déclaré par le navigateur ne prouve pas le contenu réel.
+- Les fichiers base64 hérités restent possibles pour compatibilité ; la migration complète vers S3 et le nettoyage des médias orphelins nécessitent un traitement supplémentaire.
+- Prévoir sauvegardes automatiques, restauration testée, rotation des secrets, gestion d'incident et surveillance des journaux.
+- Configurer SMTP, Twilio et S3 avec les identifiants du propriétaire dans les variables secrètes de l'hébergeur. Ne jamais placer ces secrets dans Git.
+- Vérifier la politique de conservation/suppression des données et les obligations légales applicables dans chaque pays desservi.
+- Les tests de concurrence, de charge, de navigateur et de sécurité dynamique restent à exécuter.
+- Les tests réels PostgreSQL ne sont volontairement pas exécutés dans cette phase.
+
+RÉSULTAT DES CONTRÔLES LOCAUX
+- node --check server.js : à exécuter via npm run check.
+- Contrôle structurel et parsing des scripts : npm run check.
+- Aucune conclusion de sécurité en production ne doit être tirée des seuls contrôles statiques.
+
+
+MESURES COMPLÉMENTAIRES DE CET INCRÉMENT
+- Le serveur ne crée plus de ligne media_assets dès la création de l'URL signée : le client doit terminer le PUT puis appeler /api/media/confirm.
+- La confirmation vérifie le préfixe de propriété, la taille réelle S3, le Content-Type S3 et la signature des premiers octets (JPEG, PNG, WEBP, PDF, MP4, WEBM, ZIP bureautique, texte).
+- Si un scanner antivirus est configuré, la confirmation attend une réponse clean=true ; un fichier refusé ou un scanner indisponible est supprimé du stockage et non publié. AV_SCAN_REQUIRED=true impose la présence du scanner.
+- Le portail admin propose un diagnostic SMTP (verify), Twilio (lecture du compte, aucun SMS payant) et S3 (HeadBucket), sans exposer les secrets.
+- Limite persistante : une signature binaire initiale n'est pas une analyse antivirus complète ; le scanner AV doit être fourni et configuré avant d'accepter des fichiers en production. Le test des services réels n'est pas possible sans identifiants externes.
+
+
+CORRECTIONS DE SECURITE - REVISION 2.2.1
+- PostgreSQL distant : validation TLS des certificats active par defaut. Une CA privee peut etre fournie via DATABASE_SSL_CA. La desactivation de la validation est refusee en production.
+- Televersements : le scanner antivirus est obligatoire en production par defaut. Les nouvelles demandes de televersement sont bloquees si le scanner n'est pas configure. Pour un environnement de test uniquement, AV_SCAN_REQUIRED peut etre configure explicitement.
+- Ces changements sont des protections de configuration et ne remplacent pas les tests dynamiques, le test d'intrusion, ni le test PostgreSQL.
+- La CSP contient encore unsafe-inline pour les scripts et styles car les pages actuelles utilisent des scripts et gestionnaires d'evenements inline. Une suppression sans migration de ces scripts casserait l'interface ; cette migration reste a faire avant production.

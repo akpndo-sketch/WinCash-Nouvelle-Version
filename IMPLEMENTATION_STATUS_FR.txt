@@ -1,0 +1,26 @@
+WINCASH 2.2.0 — ÉTAT DE LA VERSION HORS TESTS POSTGRESQL
+Date : 29 novembre 2026
+
+TRAVAUX DE FINITION AJOUTÉS
+1. Traduction : dictionnaire FR/PT/EN enrichi ; test automatique des textes statiques visibles sur les quatre pages et des clés T() utilisées dans les écrans. Les contenus écrits par les utilisateurs (noms, descriptions, messages, publications) restent dans leur langue d'origine et ne sont pas traduits automatiquement.
+2. Interface mobile : règles responsive vérifiées statiquement, meta viewport sur les quatre pages, tableaux admin défilants, navigation adaptative, champs adaptés aux mobiles et focus visible. Une validation visuelle sur téléphone physique n'a pas pu être exécutée dans cet environnement ; le navigateur headless local est bloqué par la politique de l'environnement.
+3. Administration : ajout d'un filtre sur les données de la section active, export CSV des tableaux et listes, vue d'état des intégrations et bouton de diagnostic de connexion.
+4. Sécurité des pièces jointes : téléversement S3 en attente, confirmation après transfert, vérification de la propriété, taille réelle, type déclaré et signature binaire initiale ; suppression des fichiers rejetés ; intégration optionnelle d'un scanner antivirus via AV_SCAN_URL/AV_SCAN_TOKEN ; AV_SCAN_REQUIRED=true impose le scanner.
+5. Intégrations : diagnostic SMTP (verify), Twilio (lecture du compte, sans envoi de SMS), S3 (HeadBucket). Les diagnostics ne divulguent aucun secret. Ils ne peuvent confirmer les fournisseurs que si les secrets sont renseignés dans l'environnement d'exécution.
+
+VÉRIFICATIONS LOCALES EXÉCUTÉES
+- npm run check : réussi.
+- Syntaxe serveur et services : réussie.
+- Audit structurel : 14 routes principales, routes phase 2 contrôlées, 27 tables déclarées.
+- Scripts des pages publiques et admin : parsing réussi.
+- Couverture des textes statiques visibles et des appels T() en PT/EN : réussie pour les quatre pages.
+- Vérifications utilitaires MIME, jetons et statut d'intégrations sans secrets : réussies.
+
+LIMITES NON RÉSOLUES SANS ENVIRONNEMENT EXTERNE
+- Pas de vérification visuelle sur téléphone physique ; le contrôle responsive effectué est statique.
+- Pas de connexion SMTP/Twilio/S3 réelle faute de comptes et secrets du propriétaire. Le portail admin permet de lancer ces vérifications une fois configuré.
+- Pas d'analyse antivirus réelle tant qu'un service AV compatible n'est pas fourni/configuré. La détection de signature binaire n'est pas un substitut à l'antivirus.
+- La revue de sécurité reste statique ; pas de pentest indépendant ni test de charge.
+- Aucun test PostgreSQL n'a été exécuté, conformément à la demande.
+
+Cette version n'est pas déclarée prête pour la production tant que les vérifications externes, visuelles, PostgreSQL et de sécurité dynamique n'ont pas été effectuées.

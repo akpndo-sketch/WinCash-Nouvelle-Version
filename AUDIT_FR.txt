@@ -1,0 +1,80 @@
+RAPPORT D'AUDIT TECHNIQUE — 29/11/2026
+======================================
+
+Projet audité : WinCash_Nouvelle_Version_1.0.zip (archive retrouvée dans la
+Bibliothèque de cette conversation). L'ancienne application en production
+n'a pas été modifiée.
+
+CORRECTIONS EFFECTUÉES
+1. Durcissement des sessions : proxy Render déclaré, secret obligatoire en
+   production, cookies HTTP-only/SameSite, régénération à l'inscription et
+   connexion, limite dédiée aux tentatives d'authentification.
+2. Vérification de l'utilisateur actif à chaque route protégée.
+3. Validation des identifiants, des rôles et des champs produits. Commission
+   strictement positive pour chaque produit publié.
+4. Empêchement de l'auto-affiliation du vendeur et vérification du lien affilié
+   actif et associé au produit commandé. L'ID client n'est plus accepté depuis
+   le corps de la requête : le compte vient de la session uniquement.
+5. Inventaire clarifié : stock suivi ou vente sur commande. Le stock suivi est
+   contrôlé et décrémenté dans une transaction verrouillée ; l'annulation le
+   restaure même lorsqu'il atteint zéro.
+6. Transitions de commande autorisées uniquement dans l'ordre prévu ; la
+   commission devient disponible après confirmation de livraison.
+7. Retraits affiliés limités au solde disponible, avec réservation des montants
+   déjà demandés/payés pour empêcher un double retrait.
+8. Suppression de compte bloquée tant que des commandes, commissions ou retraits
+   restent en attente ; contrainte SQL corrigée pour l'anonymisation.
+9. Blocage des conversations entre membres qui se sont bloqués.
+10. Ajout des modules API de retraits, groupes, adhésions, publications de
+    groupes, réactions, abonnements boutiques, signalements, publicités et
+    modération administrateur.
+11. Ajout de métadonnées de partage produit et du contexte affilié visible dans
+    l'application lorsqu'un lien de recommandation valide est ouvert.
+12. Portail administrateur enrichi : commandes, retraits, signalements et pubs.
+13. Échappement des contenus dynamiques dans les listes du portail admin pour
+    réduire le risque d'injection HTML stockée.
+14. Migration idempotente de quelques colonnes et correction de l'initialisation
+    du compte administrateur.
+
+TESTS EXÉCUTÉS
+- node --check server.js : RÉUSSI
+- node --check scripts/smoke-check.js : RÉUSSI
+- npm run check : RÉUSSI
+- Contrôle structurel : 14 routes critiques repérées.
+- Contrôle du schéma : 20 tables requises repérées.
+- Analyse syntaxique des scripts JavaScript intégrés aux deux pages HTML : RÉUSSIE.
+
+TESTS NON EXÉCUTÉS / BLOQUÉS
+- Installation des dépendances npm : délai d'attente réseau (aucune dépendance
+  n'a pu être installée depuis le registre dans cet environnement).
+- PostgreSQL absent de l'environnement : aucune exécution réelle du schéma,
+  des migrations ou des transactions.
+- Aucun test de navigateur / parcours bout-en-bout, aucune charge simultanée.
+- SMS, e-mail, stockage objet et prévisualisations WhatsApp réelles non testés.
+
+CONCLUSION
+La syntaxe et la structure vérifiables localement passent. Les défauts logiques
+identifiés dans le code disponible ont été corrigés dans cette archive. En
+revanche, il serait incorrect d'affirmer que tout fonctionne en production :
+les tests PostgreSQL et bout-en-bout restent indispensables avant déploiement.
+
+TRAVAUX COMPLÉMENTAIRES — 29/11/2026
+15. Messagerie enrichie : recherche de membres, liste des conversations,
+    compteur de messages non lus, actualisation périodique, pièces jointes
+    image/PDF/texte/DOCX/XLSX/MP4/WebM, contrôle du type MIME et taille.
+16. Notifications : affichage et marquage individuel comme lu.
+17. Réseau social : lecture des commentaires, ajout de commentaires et image
+    aux publications, réactions conservées.
+18. Groupes : départ, liste des membres pour le propriétaire, acceptation des
+    demandes et blocage des membres depuis l'interface.
+19. Administration : gestion de l'activation des membres, des boutiques et
+    produits, groupes, publications et journal d'audit ; actions journalisées.
+20. Schéma : ajout du statut actif des boutiques et migration idempotente.
+21. Vérification des scripts intégrés au portail public ET au portail admin.
+
+RÉSULTAT DES VÉRIFICATIONS APRÈS CES TRAVAUX
+- npm run check : RÉUSSI après les modifications complémentaires.
+- Scripts inline public/admin : syntaxe valide.
+- Tests PostgreSQL et tests réels d'interface : toujours NON EXÉCUTÉS.
+- Les pièces jointes sont encore encodées en base64 : le stockage objet externe
+  doit être installé avant une utilisation publique intensive.

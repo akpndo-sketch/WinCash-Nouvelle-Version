@@ -1,0 +1,28 @@
+{
+  "name": "wincash",
+  "version": "2.2.1",
+  "private": true,
+  "description": "WinCash - plateforme de commerce social et d'affiliation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check services/integrations.js && node --check services/locales.js && node --check public/i18n.js && node --check scripts/smoke-check.js && node --check scripts/ui-check.js && node --check scripts/locale-check.js && node --check scripts/attachment-check.js && node --check scripts/pg-integration-check.js && node scripts/smoke-check.js && node scripts/ui-check.js && node scripts/locale-check.js && node scripts/attachment-check.js",
+    "test": "node scripts/smoke-check.js && node scripts/locale-check.js && node scripts/attachment-check.js",
+    "test:pg": "node scripts/pg-integration-check.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "connect-pg-simple": "^10.0.0",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "pg": "^8.13.1",
+    "nodemailer": "^6.10.1",
+    "@aws-sdk/client-s3": "^3.800.0",
+    "@aws-sdk/s3-request-presigner": "^3.800.0"
+  }
+}
