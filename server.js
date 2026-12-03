@@ -149,13 +149,13 @@ app.post('/api/login', authLimiter, asyncRoute(async(req,res)=>{
 }));
 app.post('/api/logout',(req,res)=>req.session.destroy(()=>res.json({ok:true})));
 app.patch('/api/profile',auth,asyncRoute(async(req,res)=>{
-  const {full_name,bio,avatar_url,preferred_language,country_code}=req.body||{};
+  const {full_name,bio,avatar_url,preferred_language,country_code,phone}=req.body||{};
   if(avatar_url && !validMediaRef(avatar_url)) return res.status(400).json({error:'Image invalide ou trop volumineuse.'});
-  if(full_name!==undefined&&(!String(full_name).trim()||String(full_name).length>120)||bio!==undefined&&String(bio).length>1000||preferred_language!==undefined&&!['fr','pt','en'].includes(preferred_language)||country_code!==undefined&&country_code!==null&&!/^[A-Z]{2}$/.test(String(country_code))) return res.status(400).json({error:'Informations de profil invalides.'});
+  if(full_name!==undefined&&(!String(full_name).trim()||String(full_name).length>120)||bio!==undefined&&String(bio).length>1000||preferred_language!==undefined&&!['fr','pt','en'].includes(preferred_language)||phone!==undefined&&phone!==null&&!/^\+?[0-9 ()-]{7,20}$/.test(String(phone))||country_code!==undefined&&country_code!==null&&!/^[A-Z]{2}$/.test(String(country_code))) return res.status(400).json({error:'Informations de profil invalides.'});
   const {rows}=await q(`UPDATE users SET full_name=COALESCE($2,full_name),bio=COALESCE($3,bio),
     avatar_url=COALESCE($4,avatar_url),preferred_language=COALESCE($5,preferred_language),
-    country_code=COALESCE($6,country_code) WHERE id=$1 RETURNING *`,
-    [req.session.userId,full_name,bio,avatar_url,preferred_language,country_code]);
+    country_code=COALESCE($6,country_code),phone=COALESCE($7,phone) WHERE id=$1 RETURNING *`,
+    [req.session.userId,full_name,bio,avatar_url,preferred_language,country_code,phone]);
   res.json({user:safeUser(rows[0])});
 }));
 app.post('/api/roles/:role',auth,asyncRoute(async(req,res)=>{
